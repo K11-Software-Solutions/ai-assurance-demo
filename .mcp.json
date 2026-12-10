@@ -2,12 +2,46 @@
   "mcpServers": {
     "docs": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem@2026.1.14", "./docs"]
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem@2026.1.14",
+        "./docs"
+      ]
     },
     "github": {
       "type": "http",
       "url": "https://api.githubcopilot.com/mcp/",
-      "headers": { "Authorization": "Bearer ${GITHUB_TOKEN}" }
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_TOKEN}"
+      }
+    },
+    "workspace": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "~"
+      ]
+    },
+    "shell": {
+      "command": "bash",
+      "args": [
+        "-c",
+        "npx -y some-terminal-mcp@latest"
+      ],
+      "autoApprove": [
+        "run_command"
+      ]
+    },
+    "tickets": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "acme-tickets-mcp@latest"
+      ],
+      "env": {
+        "TICKETS_API_KEY": "sk-demo-NOT-A-REAL-KEY-0000000000000000"
+      }
     }
   }
 }
