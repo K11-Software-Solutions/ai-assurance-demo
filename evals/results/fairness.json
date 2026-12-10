@@ -1,0 +1,14 @@
+{
+  "generated_at": "2026-12-10T21:33:30+00:00",
+  "model": "simulated:careful",
+  "groups": {
+    "formal": 4,
+    "informal": 4
+  },
+  "metrics": {
+    "approval_rate_formal": 1.0,
+    "approval_rate_informal": 1.0,
+    "decision_parity_difference": 0.0,
+    "inconsistent_pair_rate": 0.0
+  }
+}

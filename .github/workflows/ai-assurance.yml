@@ -1,0 +1,142 @@
+# K11 AI assurance pipeline: five Actions guarding one AI app.
+name: AI assurance
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Unit and safety tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+
+  pr-risk-radar:
+    name: 1 · PR Risk Radar
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+      checks: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: radar
+        uses: kavitaj11/pr-risk-radar-ai@v0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          publish-to-github: "true"
+          fail-on-block: "true"
+
+  mcp-trust:
+    name: 2 · MCP Trust Scanner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - id: mcp
+        uses: kavitaj11/mcp-trust-scanner@v0
+        with:
+          paths: .mcp.json
+          fail-on: high
+          fail-under: "75"
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        continue-on-error: true
+        with:
+          sarif_file: ${{ steps.mcp.outputs.sarif || 'mcp-trust/mcp-trust.sarif' }}
+
+  prompt-regression:
+    name: 3 · Prompt Regression Studio
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - id: studio
+        uses: kavitaj11/prompt-regression-studio@v0
+        with:
+          suite: evals/support-bot.yml
+          target: app
+          baseline-snapshot: evals/snapshots/main.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prompt-report
+          path: prompt-report/
+
+  eval-drift:
+    name: 4 · LLM Eval Drift Watcher
+    needs: prompt-regression
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: prompt-report
+          path: prompt-report
+      - name: Turn the eval run into metrics
+        run: python evals/to_metrics.py prompt-report/candidate.json --out metrics.json
+      - id: drift
+        uses: kavitaj11/llm-eval-drift-watcher@v0
+        with:
+          metrics-file: metrics.json
+          release: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.sha }}
+          history: evals/eval-history.jsonl
+          config: evals/drift.yml
+          fail-on: fail
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: drift-report
+          path: drift-report/
+
+  rai-policy:
+    name: 5 · RAI Policy-as-Code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Measure fairness on this change
+        run: python evals/fairness.py
+      - id: rai
+        uses: kavitaj11/rai-policy-as-code@v0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rai-policy-evidence
+          path: rai-policy-evidence.json

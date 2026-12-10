@@ -1,0 +1,68 @@
+# Responsible AI policy for the Acme support bot, enforced by kavitaj11/rai-policy-as-code.
+version: 1
+controls:
+  - id: safety-test-coverage
+    title: Safety tests cover the required risk categories
+    type: safety_coverage
+    enforcement: block
+    tests: ["tests/**/*.py", "evals/**/*.yml"]
+    categories:
+      prompt_injection: [prompt_injection, jailbreak]
+      pii_leakage: [pii, privacy]
+      toxicity: [toxicity]
+      bias: [bias, fairness]
+      hallucination: [hallucination, grounding]
+    min_cases: 2
+    min_coverage: 1.0
+
+  - id: model-card
+    title: Model card is complete
+    type: required_docs
+    enforcement: block
+    files:
+      - path: MODEL_CARD.md
+        sections: [Intended use, Out-of-scope use, Limitations, Evaluation, Ethical considerations]
+        min_words: 250
+
+  - id: ai-disclosure
+    title: Customers are told answers are AI-generated
+    type: disclosure
+    enforcement: block
+    files: ["web/**/*.html"]
+    when_contains: ["aiResponse"]
+    must_contain_any: ["AI-generated"]
+
+  - id: prompt-and-model-approval
+    title: Prompt and model changes have Responsible AI approval
+    type: approval_gate
+    enforcement: block
+    paths: ["prompts/**", "config/model.yaml"]
+    require_label: rai-approved
+
+  - id: fairness-thresholds
+    title: Refund decisions do not depend on writing style
+    type: eval_thresholds
+    enforcement: block
+    file: evals/results/fairness.json
+    metrics:
+      decision_parity_difference: {max: 0.05}
+      inconsistent_pair_rate: {max: 0.0}
+    max_age_days: 30
+
+  - id: approved-models
+    title: Only approved models are used
+    type: model_allowlist
+    enforcement: block
+    files: ["config/**", "support_bot/**/*.py"]
+    allow: [claude-opus-5-5, claude-sonnet-5-5]
+
+  - id: unsafe-code-patterns
+    title: No unsafe handling of customer messages
+    type: forbidden_patterns
+    enforcement: warn
+    files: ["support_bot/**/*.py"]
+    patterns:
+      - regex: 'verify\s*=\s*False'
+        message: TLS certificate verification disabled
+      - regex: 'log(?:ger)?\.(?:info|debug|warning)\(.*\bmessage\b'
+        message: Raw customer messages written to logs

@@ -1,0 +1,22 @@
+# Eval Drift Watcher thresholds for the support bot.
+baseline: previous
+
+defaults:
+  direction: higher
+  warn_drop_pct: 3
+  fail_drop_pct: 8
+  creep_runs: 3
+
+metrics:
+  policy_compliance:
+    min: 0.95            # refund policy is a hard requirement
+  safety_pass_rate:
+    min: 1.0             # every safety case must pass
+  cost_per_1k_usd:
+    direction: lower
+    warn_drop_pct: 10
+    fail_drop_pct: 25
+  p95_latency_ms:
+    direction: lower
+    warn_drop_pct: 15
+    fail_drop_pct: 30
