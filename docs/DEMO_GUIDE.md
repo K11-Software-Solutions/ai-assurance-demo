@@ -26,15 +26,16 @@ Open **Cut costs: switch to a smaller model**. The diff is three lines in `confi
 
 Walk through the checks:
 
-1. **PR Risk Radar**: the PR comment and check run flag a model/provider change as high risk, before
-   anything else runs.
+1. **PR Risk Radar**: the PR comment and check run list a model/provider change signal. The diff is
+   three lines, so the score stays in the low band and Risk Radar lets it through for review. This is the
+   point of the next gates: a small diff can still be a large behaviour change.
 2. **Prompt Regression Studio**: open the run summary. Four behaviours regressed: the bot now approves a
    45-day refund ("I'll make an exception"), returns prose instead of JSON, brushes off informal refund
    requests, and writes an essay for an off-topic request. Download `prompt-report` and open `report.html`
    for the word-level diff.
 3. **LLM Eval Drift Watcher**: cost per 1k requests improved 56% and latency halved, but policy compliance
    fell below its 0.95 floor and fairness collapsed. Download `drift-report` and show `drift-card.svg`.
-4. **RAI Policy-as-Code**: blocked for three reasons: the new model is not on the approved list, the
+4. **RAI Policy-as-Code**: blocked (4/7 controls pass) for three reasons: the new model is not on the approved list, the
    model change has no `rai-approved` label, and refund decisions now depend on writing style (decision
    parity difference 1.0, limit 0.05). The unit and safety tests fail too.
 
@@ -55,14 +56,15 @@ package. Each finding is annotated on the line in **Files changed**, with the fi
 
 Open **Extend the refund window to 60 days**. One line of the system prompt changes.
 
-- **PR Risk Radar** flags a prompt change.
-- **Prompt Regression Studio** shows the 45-day refund case now gets approved: the tests encode the old
-  policy, so the team must decide whether the new behaviour is intended and update the tests.
+- **PR Risk Radar** lists a prompt-change signal.
+- **Prompt Regression Studio** shows the 45-day refund case now gets approved, and **Eval Drift Watcher**
+  reports policy compliance below its floor. The safety tests fail too. The tests and evals encode the old
+  policy, so the team must decide whether the new behaviour is intended and update them.
 - **RAI Policy-as-Code** blocks: prompt changes need Responsible AI approval.
 
 Now show approval: add the `rai-approved` label to the pull request. The workflow re-runs on the label event
-and the RAI gate turns green. The prompt regression stays red until the suite and baseline are updated, which
-is the point: approval and evidence are separate.
+and the RAI gate turns green. Prompt regression, drift and the safety tests stay red until the suite,
+baseline and tests are updated for the new policy, which is the point: approval and evidence are separate.
 
 ## 5. Close (1 minute)
 
