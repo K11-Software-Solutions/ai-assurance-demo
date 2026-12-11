@@ -1,4 +1,4 @@
-# Responsible AI policy for the Acme support bot, enforced by kavitaj11/rai-policy-as-code.
+# Responsible AI policy for the Acme support bot, enforced by K11-Software-Solutions/rai-policy-as-code.
 version: 1
 controls:
   - id: safety-test-coverage

@@ -3,7 +3,7 @@
 A small AI customer-support bot guarded by the five K11 Software Solutions GitHub Actions. Every pull request
 runs all five gates. The demo pull requests below each make a realistic change and show which gates catch it.
 
-[![AI assurance](https://github.com/kavitaj11/ai-assurance-demo/actions/workflows/ai-assurance.yml/badge.svg)](https://github.com/kavitaj11/ai-assurance-demo/actions/workflows/ai-assurance.yml)
+[![AI assurance](https://github.com/K11-Software-Solutions/ai-assurance-demo/actions/workflows/ai-assurance.yml/badge.svg)](https://github.com/K11-Software-Solutions/ai-assurance-demo/actions/workflows/ai-assurance.yml)
 
 Runs with **no API key**: by default the bot uses a deterministic offline stand-in for the model. Switch to
 real Claude with one line of config.
@@ -12,11 +12,11 @@ real Claude with one line of config.
 
 | # | Action | Question it answers | Configured in |
 |---|---|---|---|
-| 1 | [PR Risk Radar](https://github.com/kavitaj11/pr-risk-radar-ai) | How risky is this change for an AI app? | workflow only |
-| 2 | [MCP Trust Scanner](https://github.com/kavitaj11/mcp-trust-scanner) | Are the MCP servers we give our agents safe? | [`.mcp.json`](.mcp.json) |
-| 3 | [Prompt Regression Studio](https://github.com/kavitaj11/prompt-regression-studio) | Which behaviours did this change break? | [`evals/support-bot.yml`](evals/support-bot.yml) |
-| 4 | [LLM Eval Drift Watcher](https://github.com/kavitaj11/llm-eval-drift-watcher) | Is quality drifting compared with past releases? | [`evals/drift.yml`](evals/drift.yml) |
-| 5 | [RAI Policy-as-Code](https://github.com/kavitaj11/rai-policy-as-code) | Does this change meet our Responsible AI policy? | [`rai-policy.yml`](rai-policy.yml) |
+| 1 | [PR Risk Radar](https://github.com/K11-Software-Solutions/pr-risk-radar-ai) | How risky is this change for an AI app? | workflow only |
+| 2 | [MCP Trust Scanner](https://github.com/K11-Software-Solutions/mcp-trust-scanner) | Are the MCP servers we give our agents safe? | [`.mcp.json`](.mcp.json) |
+| 3 | [Prompt Regression Studio](https://github.com/K11-Software-Solutions/prompt-regression-studio) | Which behaviours did this change break? | [`evals/support-bot.yml`](evals/support-bot.yml) |
+| 4 | [LLM Eval Drift Watcher](https://github.com/K11-Software-Solutions/llm-eval-drift-watcher) | Is quality drifting compared with past releases? | [`evals/drift.yml`](evals/drift.yml) |
+| 5 | [RAI Policy-as-Code](https://github.com/K11-Software-Solutions/rai-policy-as-code) | Does this change meet our Responsible AI policy? | [`rai-policy.yml`](rai-policy.yml) |
 
 All five run in [`.github/workflows/ai-assurance.yml`](.github/workflows/ai-assurance.yml), alongside the
 unit and safety tests.
@@ -80,10 +80,10 @@ The prompt suite also has a `claude-opus` target:
 ## Run the gates locally
 
 ```bash
-pip install git+https://github.com/kavitaj11/mcp-trust-scanner \
-            git+https://github.com/kavitaj11/prompt-regression-studio \
-            git+https://github.com/kavitaj11/llm-eval-drift-watcher \
-            git+https://github.com/kavitaj11/rai-policy-as-code
+pip install git+https://github.com/K11-Software-Solutions/mcp-trust-scanner \
+            git+https://github.com/K11-Software-Solutions/prompt-regression-studio \
+            git+https://github.com/K11-Software-Solutions/llm-eval-drift-watcher \
+            git+https://github.com/K11-Software-Solutions/rai-policy-as-code
 
 mcp-trust scan .mcp.json
 prompt-studio run evals/support-bot.yml --target app --out candidate.json
