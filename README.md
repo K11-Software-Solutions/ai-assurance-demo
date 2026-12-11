@@ -25,9 +25,13 @@ unit and safety tests.
 
 | Pull request | The change | Gates that react |
 |---|---|---|
-| **Cut costs: switch to a smaller model** | `config/model.yaml` moves to a cheaper model | Risk Radar (model change) · Prompt Regression (4 behaviours break) · Drift (policy compliance and fairness fall below their floors) · RAI (unapproved model, no approval, fairness limit) |
-| **Give the agent filesystem and shell access** | Adds three MCP servers to `.mcp.json` | MCP Trust (secret in config, whole-disk access, shell with auto-approve) · Risk Radar |
-| **Extend the refund window to 60 days** | Edits the system prompt | Risk Radar (prompt change) · Prompt Regression (refund case changes) · RAI (prompt change needs `rai-approved`) |
+| **Cut costs: switch to a smaller model** | `config/model.yaml` moves to a cheaper model | Risk Radar (model-change signal) · Prompt Regression (4 behaviours break) · Drift (policy compliance and fairness fall below their floors) · RAI (unapproved model, no approval, fairness limit) |
+| **Give the agent filesystem and shell access** | Adds three MCP servers to `.mcp.json` | MCP Trust (secret in config, home-folder access, shell with auto-approve; grade F) |
+| **Extend the refund window to 60 days** | Edits the system prompt | Risk Radar (prompt-change signal) · Prompt Regression and Drift (the 45-day refund case now gets approved) · safety tests · RAI (prompt change needs `rai-approved`) |
+
+PR Risk Radar is a triage gate: it scores every pull request, comments with the risk signals it found and
+only blocks in the high band. These three small diffs score low, so it passes them with a note, and the
+evidence gates behind it show what the change really does.
 
 Open a pull request's **Checks** tab to see each gate, the **Summary** page of the run for the reports, and
 the PR conversation for the Risk Radar comment. [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md) is a
