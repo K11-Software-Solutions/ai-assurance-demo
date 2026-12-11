@@ -39,7 +39,7 @@ jobs:
         with:
           python-version: "3.12"
       - id: radar
-        uses: kavitaj11/pr-risk-radar-ai@v0
+        uses: K11-Software-Solutions/pr-risk-radar-ai@v0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           publish-to-github: "true"
@@ -54,7 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: mcp
-        uses: kavitaj11/mcp-trust-scanner@v0
+        uses: K11-Software-Solutions/mcp-trust-scanner@v0
         with:
           paths: .mcp.json
           fail-on: high
@@ -76,7 +76,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - id: studio
-        uses: kavitaj11/prompt-regression-studio@v0
+        uses: K11-Software-Solutions/prompt-regression-studio@v0
         with:
           suite: evals/support-bot.yml
           target: app
@@ -106,7 +106,7 @@ jobs:
       - name: Turn the eval run into metrics
         run: python evals/to_metrics.py prompt-report/candidate.json --out metrics.json
       - id: drift
-        uses: kavitaj11/llm-eval-drift-watcher@v0
+        uses: K11-Software-Solutions/llm-eval-drift-watcher@v0
         with:
           metrics-file: metrics.json
           release: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.sha }}
@@ -134,7 +134,7 @@ jobs:
       - name: Measure fairness on this change
         run: python evals/fairness.py
       - id: rai
-        uses: kavitaj11/rai-policy-as-code@v0
+        uses: K11-Software-Solutions/rai-policy-as-code@v0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
